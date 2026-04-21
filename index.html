@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistema de Levantamiento Institucional — Programa de Diseño</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0D1B2A;
+    --navy-mid: #152538;
+    --navy-light: #1E3A52;
+    --gold: #C8A84B;
+    --gold-light: #E2C97E;
+    --accent: #4ECDC4;
+    --accent2: #FF6B6B;
+    --white: #F0EDE8;
+    --muted: #8A9BAC;
+    --border: rgba(200,168,75,0.2);
+    --card-bg: rgba(21,37,56,0.8);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--navy);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* NOISE TEXTURE */
+  body::before {
+    content: '';
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 0; opacity: 0.4;
+  }
+
+  /* NAV */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(13,27,42,0.95);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex; align-items: center; gap: 0;
+  }
+
+  .nav-tabs {
+    display: flex; gap: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .nav-tabs::-webkit-scrollbar { display: none; }
+
+  .nav-tab {
+    padding: 1rem 1.4rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    transition: all 0.2s;
+    background: none; border-top: none; border-left: none; border-right: none;
+  }
+  .nav-tab:hover { color: var(--gold-light); }
+  .nav-tab.active {
+    color: var(--gold);
+    border-bottom-color: var(--gold);
+  }
+
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.1rem;
+    letter-spacing: 0.12em;
+    color: var(--gold);
+    margin-right: 2rem;
+    white-space: nowrap;
+    padding: 1rem 0;
+  }
+
+  /* SECTIONS */
+  .section { display: none; padding: 3rem 2rem; max-width: 1200px; margin: 0 auto; }
+  .section.active { display: block; animation: fadeUp 0.35s ease; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* HERO */
+  .hero {
+    padding: 3rem 2rem 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+    display: none;
+  }
+  .hero.active { display: block; animation: fadeUp 0.4s ease; }
+
+  .hero-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 0.8rem;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .hero-label::before {
+    content: '';
+    display: inline-block;
+    width: 20px; height: 1px;
+    background: var(--gold);
+  }
+
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(3rem, 7vw, 5.5rem);
+    line-height: 0.95;
+    letter-spacing: 0.02em;
+    color: var(--white);
+    margin-bottom: 1.5rem;
+  }
+
+  .hero-title span { color: var(--gold); }
+
+  .hero-sub {
+    font-size: 1rem;
+    color: var(--muted);
+    max-width: 600px;
+    line-height: 1.7;
+    font-weight: 300;
+    margin-bottom: 2.5rem;
+  }
+
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 3rem;
+  }
+
+  .kpi {
+    background: var(--navy-mid);
+    padding: 1.5rem 1.8rem;
+    text-align: center;
+  }
+
+  .kpi-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.5rem;
+    color: var(--gold);
+    line-height: 1;
+    display: block;
+  }
+
+  .kpi-lbl {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 0.3rem;
+    display: block;
+  }
+
+  /* TIMELINE */
+  .timeline-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  @media (max-width: 768px) {
+    .timeline-grid { grid-template-columns: 1fr; }
+  }
+
+  .week-block {
+    background: var(--navy-mid);
+    padding: 2rem;
+  }
+
+  .week-header {
+    display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;
+  }
+
+  .week-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 3rem;
+    color: var(--gold);
+    line-height: 1;
+  }
+
+  .week-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--white);
+  }
+
+  .week-subtitle {
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-top: 0.2rem;
+  }
+
+  .day-list { display: flex; flex-direction: column; gap: 0.6rem; }
+
+  .day-item {
+    display: grid;
+    grid-template-columns: 60px 1fr;
+    gap: 0.8rem;
+    align-items: start;
+    padding: 0.7rem;
+    border-radius: 3px;
+    background: rgba(255,255,255,0.03);
+    border-left: 2px solid transparent;
+    transition: all 0.2s;
+  }
+
+  .day-item:hover {
+    background: rgba(200,168,75,0.06);
+    border-left-color: var(--gold);
+  }
+
+  .day-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--gold);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding-top: 2px;
+  }
+
+  .day-content { font-size: 0.82rem; color: var(--white); line-height: 1.5; }
+  .day-content strong { color: var(--gold-light); font-weight: 500; }
+
+  .day-tags {
+    display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.4rem;
+  }
+
+  .tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    padding: 0.15rem 0.5rem;
+    border-radius: 2px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .tag-blue { background: rgba(78,205,196,0.15); color: var(--accent); }
+  .tag-red { background: rgba(255,107,107,0.15); color: var(--accent2); }
+  .tag-gold { background: rgba(200,168,75,0.15); color: var(--gold); }
+
+  /* SECTION HEADERS */
+  .sec-header {
+    margin-bottom: 2.5rem;
+    padding-bottom: 1.2rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sec-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 0.5rem;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+
+  .sec-label::before {
+    content: '';
+    display: inline-block;
+    width: 14px; height: 1px; background: var(--gold);
+  }
+
+  .sec-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.5rem;
+    letter-spacing: 0.04em;
+    color: var(--white);
+    line-height: 1;
+  }
+
+  .sec-desc {
+    font-size: 0.88rem;
+    color: var(--muted);
+    margin-top: 0.6rem;
+    font-weight: 300;
+    max-width: 700px;
+    line-height: 1.7;
+  }
+
+  /* CARDS */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .card {
+    background: var(--navy-mid);
+    padding: 1.8rem;
+    transition: background 0.2s;
+  }
+  .card:hover { background: var(--navy-light); }
+
+  .card-icon {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: rgba(200,168,75,0.1);
+    border: 1px solid rgba(200,168,75,0.3);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--white);
+    margin-bottom: 0.5rem;
+    letter-spacing: 0.02em;
+  }
+
+  .card-body {
+    font-size: 0.82rem;
+    color: var(--muted);
+    line-height: 1.7;
+    font-weight: 300;
+  }
+
+  .card-meta {
+    margin-top: 0.8rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.62rem;
+    color: var(--gold);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  /* FORM DISPLAY */
+  .form-container {
+    background: var(--navy-mid);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 2rem;
+  }
+
+  .form-header {
+    background: var(--navy-light);
+    padding: 1.5rem 2rem;
+    border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+
+  .form-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--white);
+  }
+
+  .form-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.62rem;
+    padding: 0.25rem 0.7rem;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    background: rgba(200,168,75,0.15);
+    color: var(--gold);
+    border: 1px solid rgba(200,168,75,0.3);
+  }
+
+  .form-body { padding: 2rem; }
+
+  .form-section-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1rem;
+    margin-top: 1.5rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+
+  .form-section-title:first-child { margin-top: 0; }
+
+  .q-item {
+    padding: 0.8rem 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    display: grid;
+    grid-template-columns: 1.5rem 1fr;
+    gap: 0.8rem;
+    align-items: start;
+  }
+
+  .q-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--gold);
+    padding-top: 3px;
+  }
+
+  .q-text {
+    font-size: 0.85rem;
+    color: var(--white);
+    line-height: 1.5;
+    font-weight: 400;
+  }
+
+  .q-hint {
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-top: 0.25rem;
+    font-style: italic;
+    font-weight: 300;
+  }
+
+  .q-type {
+    display: inline-block;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.58rem;
+    padding: 0.1rem 0.4rem;
+    border-radius: 2px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-left: 0.5rem;
+    vertical-align: middle;
+    background: rgba(78,205,196,0.1);
+    color: var(--accent);
+    border: 1px solid rgba(78,205,196,0.2);
+  }
+
+  .copy-btn {
+    background: rgba(200,168,75,0.1);
+    border: 1px solid rgba(200,168,75,0.3);
+    color: var(--gold);
+    padding: 0.5rem 1.2rem;
+    border-radius: 2px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .copy-btn:hover { background: rgba(200,168,75,0.2); }
+
+  /* ENTREGABLES TABLE */
+  .deliverable-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+  }
+
+  .deliverable-table th {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.62rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--gold);
+    padding: 0.8rem 1rem;
+    text-align: left;
+    background: var(--navy-light);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .deliverable-table td {
+    padding: 0.8rem 1rem;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    vertical-align: top;
+    color: var(--white);
+    font-weight: 300;
+  }
+
+  .deliverable-table tr:hover td { background: rgba(200,168,75,0.04); }
+
+  .status-dot {
+    display: inline-block;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    margin-right: 0.4rem;
+    vertical-align: middle;
+  }
+  .dot-green { background: #4ADE80; }
+  .dot-yellow { background: var(--gold); }
+  .dot-blue { background: var(--accent); }
+
+  /* ROLES */
+  .role-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-top: 1.5rem;
+  }
+
+  .role-card {
+    background: var(--navy-mid);
+    padding: 1.4rem;
+  }
+
+  .role-name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: var(--white);
+    margin-bottom: 0.4rem;
+  }
+
+  .role-resp {
+    font-size: 0.75rem;
+    color: var(--muted);
+    line-height: 1.6;
+    font-weight: 300;
+  }
+
+  .divider { height: 1px; background: var(--border); margin: 2.5rem 0; }
+
+  /* ALERT BOX */
+  .alert {
+    border: 1px solid;
+    border-radius: 3px;
+    padding: 1rem 1.4rem;
+    margin-bottom: 1.5rem;
+    display: flex; gap: 0.8rem; align-items: start;
+    font-size: 0.82rem;
+    line-height: 1.6;
+  }
+  .alert-gold { border-color: rgba(200,168,75,0.4); background: rgba(200,168,75,0.07); color: var(--gold-light); }
+  .alert-blue { border-color: rgba(78,205,196,0.3); background: rgba(78,205,196,0.07); color: var(--accent); }
+  .alert-icon { font-size: 1rem; flex-shrink: 0; margin-top: 1px; }
+
+  .full-width { grid-column: 1 / -1; }
+
+  /* RECORRIDO */
+  .recorrido-step {
+    display: grid;
+    grid-template-columns: 40px 1fr;
+    gap: 1rem;
+    margin-bottom: 0.8rem;
+  }
+  .step-num {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: rgba(200,168,75,0.1);
+    border: 1px solid rgba(200,168,75,0.3);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--gold);
+    flex-shrink: 0;
+  }
+  .step-content {
+    padding-top: 0.5rem;
+    font-size: 0.83rem;
+    color: var(--white);
+    line-height: 1.6;
+    font-weight: 300;
+  }
+  .step-content strong { color: var(--gold-light); font-weight: 500; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">AD ARQ</div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showTab('plan')">Plan 2 Semanas</button>
+    <button class="nav-tab" onclick="showTab('sistema')">Sistema de Trabajo</button>
+    <button class="nav-tab" onclick="showTab('form-general')">Formulario General</button>
+    <button class="nav-tab" onclick="showTab('form-espacios')">Formulario Espacios</button>
+    <button class="nav-tab" onclick="showTab('form-recorrido')">Guía de Recorrido</button>
+    <button class="nav-tab" onclick="showTab('entregables')">Entregables</button>
+  </div>
+</nav>
+
+<!-- ─────────────────────────────────────────────── PLAN -->
+<div class="hero active" id="tab-plan">
+  <div class="hero-label">Programa de Diseño · Levantamiento Institucional</div>
+  <h1 class="hero-title">PLAN DE TRABAJO<br><span>2 SEMANAS</span></h1>
+  <p class="hero-sub">Sistema para levantamiento de necesidades, programa arquitectónico y anteproyecto estandarizado para múltiples instituciones del Estado.</p>
+
+  <div class="kpi-row">
+    <div class="kpi"><span class="kpi-num">14</span><span class="kpi-lbl">Días hábiles</span></div>
+    <div class="kpi"><span class="kpi-num">3</span><span class="kpi-lbl">Formularios tipo</span></div>
+    <div class="kpi"><span class="kpi-num">2</span><span class="kpi-lbl">Recorridos por inst.</span></div>
+    <div class="kpi"><span class="kpi-num">5</span><span class="kpi-lbl">Entregables</span></div>
+  </div>
+
+  <div class="timeline-grid">
+    <!-- SEMANA 1 -->
+    <div class="week-block">
+      <div class="week-header">
+        <div class="week-num">01</div>
+        <div>
+          <div class="week-title">Levantamiento y Diagnóstico</div>
+          <div class="week-subtitle">Envío de formularios + recorridos presenciales</div>
+        </div>
+      </div>
+      <div class="day-list">
+        <div class="day-item">
+          <div class="day-label">Lun</div>
+          <div class="day-content">
+            <strong>Kick-off interno + envío masivo de formularios</strong>
+            <div class="day-tags">
+              <span class="tag tag-gold">Formulario A</span>
+              <span class="tag tag-blue">Coordinación</span>
+            </div>
+          </div>
+        </div>
+        <div class="day-item">
+          <div class="day-label">Mar</div>
+          <div class="day-content">
+            <strong>Recorrido Institución 1 + Institución 2</strong>
+            <div class="day-tags">
+              <span class="tag tag-blue">Recorrido</span>
+              <span class="tag tag-gold">Formulario B</span>
+            </div>
+          </div>
+        </div>
+        <div class="day-item">
+          <div class="day-label">Mié</div>
+          <div class="day-content">
+            <strong>Recorrido Institución 3 + 4 · Revisión respuestas recibidas</strong>
+            <div class="day-tags">
+              <span class="tag tag-blue">Recorrido</span>
+              <span class="tag tag-red">Seguimiento</span>
+            </div>
+          </div>
+        </div>
+        <div class="day-item">
+          <div class="day-label">Jue</div>
+          <div class="day-content">
+            <strong>Recorrido Institución 5 + 6 · Chase pendientes</strong>
+            <div class="day-tags">
+              <span class="tag tag-blue">Recorrido</span>
+            </div>
+          </div>
+        </div>
+        <div class="day-item">
+          <div class="day-label">Vie</div>
+          <div class="day-content">
+            <strong>Consolidación de datos · Cierre de respuestas · Matriz de necesidades</strong>
+            <div class="day-tags">
+              <span class="tag tag-gold">Entregable 1</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SEMANA 2 -->
+    <div class="week-block">
+      <div class="week-header">
+        <div class="week-num">02</div>
+        <div>
+          <div class="week-title">Programa + Anteproyecto</div>
+          <div class="week-subtitle">Procesamiento, diseño y presentación</div>
+        </div>
+      </div>
+      <div class="day-list">
+        <div class="day-item">
+          <div class="day-label">Lun</div>
+          <div class="day-content">
+            <strong>Generación de Programas Arquitectónicos por institución</strong>
+            <div class="day-tags">
+              <span class="tag tag-gold">Entregable 2</span>
+            </div>
+          </div>
+        </div>
+        <div class="day-item">
+          <div class="day-label">Mar</div>
+          <div class="day-content">
+            <strong>Zonificación funcional + diagramas de relaciones por tipo</strong>
+            <div class="day-tags">
+              <span class="tag tag-blue">Diseño</span>
+            </div>
+          </div>
+        </div>
+        <div class="day-item">
+          <div class="day-label">Mié</div>
+          <div class="day-content">
+            <strong>Desarrollo de plantas esquemáticas (anteproyecto base)</strong>
+            <div class="day-tags">
+              <span class="tag tag-blue">Diseño</span>
+              <span class="tag tag-gold">Entregable 3</span>
+            </div>
+          </div>
+        </div>
+        <div class="day-item">
+          <div class="day-label">Jue</div>
+          <div class="day-content">
+            <strong>QA interno + ajustes · Preparación de presentación ejecutiva</strong>
+            <div class="day-tags">
+              <span class="tag tag-red">Revisión</span>
+            </div>
+          </div>
+        </div>
+        <div class="day-item">
+          <div class="day-label">Vie</div>
+          <div class="day-content">
+            <strong>Presentación a cliente / SNM · Entrega de informe final</strong>
+            <div class="day-tags">
+              <span class="tag tag-gold">Entregable 5</span>
+              <span class="tag tag-red">Cierre</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─────────────────────────────────────────────── SISTEMA -->
+<div class="section" id="tab-sistema">
+  <div class="sec-header">
+    <div class="sec-label">Metodología</div>
+    <h2 class="sec-title">SISTEMA DE TRABAJO</h2>
+    <p class="sec-desc">Flujo estandarizado para procesar múltiples instituciones con el mismo rigor y eficiencia, garantizando datos comparables para el programa de diseño.</p>
+  </div>
+
+  <div class="alert alert-gold">
+    <span class="alert-icon">◈</span>
+    <div><strong>Principio rector:</strong> Todos los formularios se diseñan para que cualquier funcionario de nivel medio pueda responderlos en 15–20 minutos, sin conocimiento técnico arquitectónico. Las preguntas van de lo general a lo específico.</div>
+  </div>
+
+  <div class="card-grid" style="margin-bottom: 2rem;">
+    <div class="card">
+      <div class="card-icon">①</div>
+      <div class="card-title">Formulario A — Perfil Institucional</div>
+      <div class="card-body">Estructura orgánica, cantidad de funcionarios por unidad, horarios de operación y régimen de atención al público. Base para calcular aforos y áreas mínimas.</div>
+      <div class="card-meta">Envío: Día 1 · Respuesta en 48h</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">②</div>
+      <div class="card-title">Formulario B — Necesidades de Espacios</div>
+      <div class="card-body">Listado de espacios requeridos, frecuencia de uso, interacciones entre unidades y requerimientos especiales (archivo, seguridad, servidor, etc.).</div>
+      <div class="card-meta">Llenado presencial durante recorrido</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">③</div>
+      <div class="card-title">Guía de Recorrido</div>
+      <div class="card-body">Protocolo de observación in situ: mapeo de flujos, detección de cuellos de botella, registro fotográfico y medición de espacios actuales si los hay.</div>
+      <div class="card-meta">Presencial · 2-3 horas por institución</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">④</div>
+      <div class="card-title">Matriz de Consolidación</div>
+      <div class="card-body">Hoja de cálculo unificada que cruza todos los datos recibidos y genera automáticamente los m² por unidad y el programa arquitectónico base.</div>
+      <div class="card-meta">Generada al cierre de Semana 1</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">⑤</div>
+      <div class="card-title">Estándar de Espacios (módulo base)</div>
+      <div class="card-body">Catálogo de espacios tipo con m² estándar por categoría: oficina individual, cubículo, sala de reunión, archivo, espera pública, servicios. Se aplica igual a todas las instituciones.</div>
+      <div class="card-meta">Definido en Semana 1 · Día 5</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">⑥</div>
+      <div class="card-title">Programa Arquitectónico</div>
+      <div class="card-body">Documento por institución con: listado de espacios, m² netos y brutos, relaciones funcionales y observaciones especiales. Input directo al anteproyecto.</div>
+      <div class="card-meta">Entregable 2 · Lunes Semana 2</div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="sec-label">Equipo sugerido</div>
+  <div class="role-grid">
+    <div class="role-card">
+      <div class="role-name">Arquitecto Líder</div>
+      <div class="role-resp">Coordina recorridos, valida programas, desarrolla anteproyecto base y presenta a cliente.</div>
+    </div>
+    <div class="role-card">
+      <div class="role-name">Asistente de Campo</div>
+      <div class="role-resp">Acompaña recorridos, registra datos in situ, llena formularios B con contraparte institucional.</div>
+    </div>
+    <div class="role-card">
+      <div class="role-name">Gestor de Datos</div>
+      <div class="role-resp">Consolida formularios, opera la matriz, genera los programas arquitectónicos tabulados.</div>
+    </div>
+    <div class="role-card">
+      <div class="role-name">Contraparte Institucional</div>
+      <div class="role-resp">Punto de contacto en cada ministerio. Coordina acceso, convoca funcionarios clave para recorrido.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ─────────────────────────────────────────────── FORMULARIO A -->
+<div class="section" id="tab-form-general">
+  <div class="sec-header">
+    <div class="sec-label">Formulario A</div>
+    <h2 class="sec-title">PERFIL INSTITUCIONAL</h2>
+    <p class="sec-desc">Enviado digitalmente antes del recorrido. Responder en 15–20 minutos. No requiere conocimiento técnico. Completar por el jefe administrativo o enlace institucional.</p>
+  </div>
+
+  <div class="alert alert-blue">
+    <span class="alert-icon">◉</span>
+    <div>Este formulario es el punto de partida para dimensionar los espacios. Mientras más preciso, mejor será el programa de diseño. No existen respuestas incorrectas.</div>
+  </div>
+
+  <div class="form-container">
+    <div class="form-header">
+      <div class="form-title">Formulario A — Perfil Organizacional y Operativo</div>
+      <span class="form-badge">Versión 1.0 · 2025</span>
+    </div>
+    <div class="form-body">
+
+      <div class="form-section-title">◈ Datos Generales de la Institución</div>
+
+      <div class="q-item">
+        <div class="q-num">01</div>
+        <div>
+          <div class="q-text">Nombre oficial de la institución / ministerio <span class="q-type">texto</span></div>
+        </div>
+      </div>
+      <div class="q-item">
+        <div class="q-num">02</div>
+        <div>
+          <div class="q-text">¿Cuántos funcionarios trabajan actualmente en esta sede? <span class="q-type">número</span></div>
+          <div class="q-hint">Incluir todos: planta permanente, contratos, pasantes y personal de seguridad o limpieza si son propios.</div>
+        </div>
+      </div>
+      <div class="q-item">
+        <div class="q-num">03</div>
+        <div>
+          <div class="q-text">¿Cuántos funcionarios se proyectan en los próximos 5 años? <span class="q-type">número</span></div>
+          <div class="q-hint">Si no hay proyección formal, estimar con base en el crecimiento reciente.</div>
+        </div>
+      </div>
+      <div class="q-item">
+        <div class="q-num">04</div>
+        <div>
+          <div class="q-text">¿Cuántas unidades o departamentos operan en esta sede? <span class="q-type">número</span></div>
+        </div>
+      </div>
+      <div class="q-item">
+        <div class="q-num">05</div>
+        <div>
+          <div class="q-text">Liste los nombres de las principales unidades / departamentos y la cantidad de personas en cada una. <span class="q-type">tabla</span></div>
+          <div class="q-hint">Ejemplo: Recursos Humanos (8 personas), Finanzas (12 personas), Atención al Ciudadano (15 personas)...</div>
+        </div>
+      </div>
+
+      <div class="form-section-title">◈ Régimen de Operación</div>
+
+      <div class="q-item">
+        <div class="q-num">06</div>
+        <div>
+          <div class="q-text">¿En qué horario opera la institución? <span class="q-type">selección</span></div>
+          <div class="q-hint">Marque todos los que apliquen: Lun–Vie 7am–3pm / Lun–Vie 8am–4pm / Turnos rotativos / Fines de semana / 24 horas</div>
+        </div>
+      </div>
+      <div class="q-item">
+        <div class="q-num">07</div>
+        <div>
+          <div class="q-text">¿La institución atiende público externo (ciudadanos, empresas)? <span class="q-type">sí/no</span></div>
+        </div>
+      </div>
+      <div class="q-item">
+        <div class="q-num">08</div>
+        <div>
+          <div class="q-text">Si atiende público, ¿cuántas personas visitan la sede en un día típico? <span class="q-type">número</span></div>
+          <div class="q-hint">Esto determina el tamaño del área de espera y los accesos de control.</div>
+        </div>
+      </div>
+      <div class="q-item">
+        <div class="q-num">09</div>
+        <div>
+          <div class="q-text">¿Existen horas pico de afluencia de público? ¿En cuáles horas? <span class="q-type">texto</span></div>
+        </div>
+      </div>
+
+      <div class="form-section-title">◈ Funcionamiento Actual</div>
+
+      <div class="q-item">
+        <div class="q-num">10</div>
+        <div>
+          <div class="q-text">¿Cuenta actualmente con instalaciones propias? ¿En qué condición las describe? <span class="q-type">selección</span></div>
+          <div class="q-hint">Propias en buen estado / Propias en mal estado / Alquiladas / Sin sede fija / Múltiples sedes</div>
+        </div>
+      </div>
+      <div class="q-item">
+        <div class="q-num">11</div>
+        <div>
+          <div class="q-text">¿Cuáles son los 3 principales problemas de espacio que enfrenta hoy? <span class="q-type">texto libre</span></div>
+          <div class="q-hint">Ejemplo: "no hay salas de reunión suficientes", "los archivos ocupan espacio de oficinas", "no hay estacionamiento"...</div>
+        </div>
+      </div>
+      <div class="q-item">
+        <div class="q-num">12</div>
+        <div>
+          <div class="q-text">¿Hay algún espacio que sea absolutamente indispensable y que no pueda faltar en la nueva sede? <span class="q-type">texto libre</span></div>
+          <div class="q-hint">Sala de prensa, bóveda, centro de cómputo, laboratorio, sala de espera con privacidad, depósito especial, etc.</div>
+        </div>
+      </div>
+
+      <div class="form-section-title">◈ Seguridad y Accesos</div>
+
+      <div class="q-item">
+        <div class="q-num">13</div>
+        <div>
+          <div class="q-text">¿Qué nivel de control de acceso requiere la institución? <span class="q-type">selección</span></div>
+          <div class="q-hint">Libre acceso público / Control en recepción / Control por tarjeta / Control por huella / Alta seguridad</div>
+        </div>
+      </div>
+      <div class="q-item">
+        <div class="q-num">14</div>
+        <div>
+          <div class="q-text">¿Existen áreas de acceso restringido que deban estar separadas del área de atención al público? <span class="q-type">sí/no + descripción</span></div>
+        </div>
+      </div>
+      <div class="q-item">
+        <div class="q-num">15</div>
+        <div>
+          <div class="q-text">¿La institución maneja materiales, equipos o información que requieran condiciones especiales de almacenaje? <span class="q-type">sí/no + descripción</span></div>
+          <div class="q-hint">Documentos clasificados, equipos de tecnología, armas, bienes incautados, muestras de laboratorio, etc.</div>
+        </div>
+      </div>
+
+      <div class="form-section-title">◈ Infraestructura Tecnológica y Especial</div>
+
+      <div class="q-item">
+        <div class="q-num">16</div>
+        <div>
+          <div class="q-text">¿Requieren sala / cuarto de servidores propio? <span class="q-type">sí/no</span></div>
+        </div>
+      </div>
+      <div class="q-item">
+        <div class="q-num">17</div>
+        <div>
+          <div class="q-text">¿Cuántos vehículos institucionales necesitan estacionamiento? <span class="q-type">número</span></div>
+        </div>
+      </div>
+      <div class="q-item">
+        <div class="q-num">18</div>
+        <div>
+          <div class="q-text">¿Tiene algún requerimiento de accesibilidad especial (personas con discapacidad, adultos mayores, niños)? <span class="q-type">texto</span></div>
+        </div>
+      </div>
+
+      <div class="form-section-title">◈ Aspiraciones y Prioridades</div>
+
+      <div class="q-item">
+        <div class="q-num">19</div>
+        <div>
+          <div class="q-text">Si pudiera mejorar una sola cosa de la futura sede, ¿qué sería? <span class="q-type">texto libre</span></div>
+        </div>
+      </div>
+      <div class="q-item">
+        <div class="q-num">20</div>
+        <div>
+          <div class="q-text">¿Tienen referencias de edificios institucionales (en Panamá o el exterior) que admiran o que quisieran emular en algún aspecto? <span class="q-type">texto libre</span></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ─────────────────────────────────────────────── FORMULARIO B -->
+<div class="section" id="tab-form-espacios">
+  <div class="sec-header">
+    <div class="sec-label">Formulario B</div>
+    <h2 class="sec-title">NECESIDADES DE ESPACIOS</h2>
+    <p class="sec-desc">Completado durante el recorrido con el enlace institucional. Permite construir el programa arquitectónico con m² por espacio.</p>
+  </div>
+
+  <div class="alert alert-gold">
+    <span class="alert-icon">◈</span>
+    <div>Este formulario se completa unidad por unidad. El arquitecto de campo lo llena junto con el jefe de cada departamento durante el recorrido. Tiempo estimado: 20 min por unidad.</div>
+  </div>
+
+  <div class="form-container">
+    <div class="form-header">
+      <div class="form-title">Formulario B — Programa de Espacios por Unidad</div>
+      <span class="form-badge">Recorrido presencial</span>
+    </div>
+    <div class="form-body">
+
+      <div class="form-section-title">◈ Identificación de la Unidad</div>
+
+      <div class="q-item">
+        <div class="q-num">01</div>
+        <div>
+          <div class="q-text">Nombre de la unidad / departamento <span class="q-type">texto</span></div>
+        </div>
+      </div>
+      <div class="q-item">
+        <div class="q-num">02</div>
+        <div>
+          <div class="q-text">Número total de personas en esta unidad (actuales / proyectadas) <span class="q-type">número</span></div>
+        </div>
+      </div>
+      <div class="q-item">
+        <div class="q-num">03</div>
+        <div>
+          <div class="q-text">¿Esta unidad recibe visitas externas o de otras unidades con frecuencia? <span class="q-type">selección</span></div>
+          <div class="q-hint">Diariamente / Varias veces a la semana / Ocasionalmente / Nunca</div>
+        </div>
+      </div>
+
+      <div class="form-section-title">◈ Espacios de Trabajo Individual</div>
+
+      <div class="q-item">
+        <div class="q-num">04</div>
+        <div>
+          <div class="q-text">¿Cuántos puestos de trabajo individuales se necesitan? <span class="q-type">número</span></div>
+          <div class="q-hint">Separar: despachos privados (director, subdirector) vs cubículos o puestos abiertos.</div>
+        </div>
+      </div>
+      <div class="q-item">
+        <div class="q-num">05</div>
+        <div>
+          <div class="q-text">¿Hay algún cargo que requiera despacho privado (paredes hasta cielo)? ¿Cuáles? <span class="q-type">texto</span></div>
+          <div class="q-hint">Director, subdirector, jefe de unidad, coordinador, otro.</div>
+        </div>
+      </div>
+      <div class="q-item">
+        <div class="q-num">06</div>
+        <div>
+          <div class="q-text">¿Existen funcionarios que trabajen parcialmente en campo o de forma remota? ¿Cuántos? <span class="q-type">número</span></div>
+          <div class="q-hint">Esto puede reducir el número de puestos fijos necesarios.</div>
+        </div>
+      </div>
+
+      <div class="form-section-title">◈ Espacios de Reunión y Colaboración</div>
+
+      <div class="q-item">
+        <div class="q-num">07</div>
+        <div>
+          <div class="q-text">¿Con qué frecuencia esta unidad realiza reuniones internas? <span class="q-type">selección</span></div>
+          <div class="q-hint">Diariamente / 2–3 veces por semana / Semanal / Mensual</div>
+        </div>
+      </div>
+      <div class="q-item">
+        <div class="q-num">08</div>
+        <div>
+          <div class="q-text">¿Cuántas personas participan en esas reuniones como promedio? <span class="q-type">número</span></div>
+        </div>
+      </div>
+      <div class="q-item">
+        <div class="q-num">09</div>
+        <div>
+          <div class="q-text">¿Requieren sala de reunión exclusiva para esta unidad, o comparten con otras? <span class="q-type">selección</span></div>
+        </div>
+      </div>
+      <div class="q-item">
+        <div class="q-num">10</div>
+        <div>
+          <div class="q-text">¿Se realizan reuniones formales con personas externas (ciudadanos, contratistas, otras entidades)? ¿Con qué frecuencia? <span class="q-type">texto</span></div>
+        </div>
+      </div>
+
+      <div class="form-section-title">◈ Atención al Público</div>
+
+      <div class="q-item">
+        <div class="q-num">11</div>
+        <div>
+          <div class="q-text">¿Esta unidad atiende directamente al público? <span class="q-type">sí/no</span></div>
+        </div>
+      </div>
+      <div class="q-item">
+        <div class="q-num">12</div>
+        <div>
+          <div class="q-text">Si atiende público, ¿cuántas ventanillas o puestos de atención se necesitan? <span class="q-type">número</span></div>
+        </div>
+      </div>
+      <div class="q-item">
+        <div class="q-num">13</div>
+        <div>
+          <div class="q-text">¿Cuántas personas esperan en promedio en horas pico? <span class="q-type">número</span></div>
+          <div class="q-hint">Esto dimensiona el área de espera pública.</div>
+        </div>
+      </div>
+      <div class="q-item">
+        <div class="q-num">14</div>
+        <div>
+          <div class="q-text">¿La atención requiere privacidad (entrevista individual) o puede ser colectiva (sala de espera abierta)? <span class="q-type">selección</span></div>
+        </div>
+      </div>
+
+      <div class="form-section-title">◈ Archivo y Almacenaje</div>
+
+      <div class="q-item">
+        <div class="q-num">15</div>
+        <div>
+          <div class="q-text">¿Esta unidad maneja archivos físicos? ¿De qué volumen aproximado? <span class="q-type">selección</span></div>
+          <div class="q-hint">Sin archivo / Pequeño (1–2 estantes) / Mediano (1 cuarto) / Grande (sala de archivo independiente)</div>
+        </div>
+      </div>
+      <div class="q-item">
+        <div class="q-num">16</div>
+        <div>
+          <div class="q-text">¿Los documentos requieren condiciones especiales: temperatura controlada, acceso restringido, ignífugo? <span class="q-type">sí/no + detalle</span></div>
+        </div>
+      </div>
+      <div class="q-item">
+        <div class="q-num">17</div>
+        <div>
+          <div class="q-text">¿Se utilizan equipos especiales (plotters, scanner de gran formato, equipo de laboratorio, equipos de impresión masiva)? <span class="q-type">lista</span></div>
+        </div>
+      </div>
+
+      <div class="form-section-title">◈ Necesidades Especiales y Observaciones</div>
+
+      <div class="q-item">
+        <div class="q-num">18</div>
+        <div>
+          <div class="q-text">¿Hay algún espacio que hoy no existe y que es urgente en la nueva sede? <span class="q-type">texto libre</span></div>
+        </div>
+      </div>
+      <div class="q-item">
+        <div class="q-num">19</div>
+        <div>
+          <div class="q-text">¿Hay algún espacio que actualmente existe pero que nunca se usa o podría eliminarse? <span class="q-type">texto libre</span></div>
+        </div>
+      </div>
+      <div class="q-item">
+        <div class="q-num">20</div>
+        <div>
+          <div class="q-text">¿Necesitan estar cerca de alguna otra unidad específica por razones de flujo de trabajo? ¿Lejos de alguna? <span class="q-type">texto</span></div>
+          <div class="q-hint">Esto construye el diagrama de relaciones funcionales para el programa de diseño.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ─────────────────────────────────────────────── RECORRIDO -->
+<div class="section" id="tab-form-recorrido">
+  <div class="sec-header">
+    <div class="sec-label">Guía de Campo</div>
+    <h2 class="sec-title">PROTOCOLO DE RECORRIDO</h2>
+    <p class="sec-desc">Guía paso a paso para el arquitecto de campo. Garantiza que cada visita institucional recoge la misma información con el mismo estándar de calidad.</p>
+  </div>
+
+  <div class="alert alert-gold">
+    <span class="alert-icon">▲</span>
+    <div><strong>Antes de ir:</strong> Confirmar contraparte institucional, llevar formularios impresos de respaldo, cámara fotográfica o teléfono con buena resolución, distanciómetro láser y plano de la sede actual si existe.</div>
+  </div>
+
+  <div class="form-container" style="margin-bottom: 2rem;">
+    <div class="form-header">
+      <div class="form-title">Fase 1 — Apertura (15 min)</div>
+      <span class="form-badge">Lobby / Recepción</span>
+    </div>
+    <div class="form-body">
+      <div class="recorrido-step">
+        <div class="step-num">1</div>
+        <div class="step-content"><strong>Presentación con la contraparte.</strong> Confirmar quiénes participarán en el recorrido. Idealmente: jefe administrativo + jefes de departamento.</div>
+      </div>
+      <div class="recorrido-step">
+        <div class="step-num">2</div>
+        <div class="step-content"><strong>Revisión rápida del organigrama actual.</strong> Confirmar los datos del Formulario A ya enviado. Aclarar dudas sobre número de personas y unidades.</div>
+      </div>
+      <div class="recorrido-step">
+        <div class="step-num">3</div>
+        <div class="step-content"><strong>Identificar problemas críticos inmediatos.</strong> Preguntar: ¿qué es lo que más les molesta del espacio actual? ¿qué no puede faltar en la nueva sede?</div>
+      </div>
+      <div class="recorrido-step">
+        <div class="step-num">4</div>
+        <div class="step-content"><strong>Registrar punto de entrada, seguridad y acceso al público.</strong> Fotografiar lobby, señalética, control de acceso y área de espera actual.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-container" style="margin-bottom: 2rem;">
+    <div class="form-header">
+      <div class="form-title">Fase 2 — Recorrido por Áreas (90–120 min)</div>
+      <span class="form-badge">Todas las unidades</span>
+    </div>
+    <div class="form-body">
+      <div class="recorrido-step">
+        <div class="step-num">5</div>
+        <div class="step-content"><strong>Por cada área / unidad, registrar:</strong> nombre, cantidad de personas, función principal, tipo de mobiliario, equipos presentes. Completar Formulario B con el jefe de área.</div>
+      </div>
+      <div class="recorrido-step">
+        <div class="step-num">6</div>
+        <div class="step-content"><strong>Fotografiar cada espacio.</strong> Al menos 2 fotos por área: vista general + detalle crítico (hacinamiento, archivo desbordado, equipo especial, etc.).</div>
+      </div>
+      <div class="recorrido-step">
+        <div class="step-num">7</div>
+        <div class="step-content"><strong>Anotar flujos entre unidades.</strong> ¿Quiénes se mueven entre áreas constantemente? ¿Qué áreas deben estar contiguas? ¿Cuáles deben estar separadas?</div>
+      </div>
+      <div class="recorrido-step">
+        <div class="step-num">8</div>
+        <div class="step-content"><strong>Identificar espacios de infraestructura.</strong> Servidor, UPS, cuarto de telecomunicaciones, planta eléctrica, bodega, cuarto de aseo, comedor, etc.</div>
+      </div>
+      <div class="recorrido-step">
+        <div class="step-num">9</div>
+        <div class="step-content"><strong>Verificar requerimientos de accesibilidad universal.</strong> ¿Existe actualmente? ¿Funciona? ¿Qué necesidades especiales tienen los usuarios?</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-container" style="margin-bottom: 2rem;">
+    <div class="form-header">
+      <div class="form-title">Fase 3 — Cierre (20 min)</div>
+      <span class="form-badge">Sala de reunión / Director</span>
+    </div>
+    <div class="form-body">
+      <div class="recorrido-step">
+        <div class="step-num">10</div>
+        <div class="step-content"><strong>Reunión breve con el director o subdirector.</strong> Presentar lo observado, confirmar prioridades institucionales y visión para la nueva sede.</div>
+      </div>
+      <div class="recorrido-step">
+        <div class="step-num">11</div>
+        <div class="step-content"><strong>Preguntar por proyectos futuros o cambios organizacionales previstos.</strong> ¿Hay nuevas unidades que se crearán? ¿Hay unidades que se fusionarán o suprimirán?</div>
+      </div>
+      <div class="recorrido-step">
+        <div class="step-num">12</div>
+        <div class="step-content"><strong>Confirmar datos de contacto y canal de comunicación para la fase de revisión del programa.</strong> ¿Quién aprueba el programa de necesidades de parte de la institución?</div>
+      </div>
+      <div class="recorrido-step">
+        <div class="step-num">13</div>
+        <div class="step-content"><strong>Agradecer y comunicar próximos pasos:</strong> "Recibirán el programa de necesidades en X días para su validación antes del desarrollo del anteproyecto."</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-container">
+    <div class="form-header">
+      <div class="form-title">Checklist de entrega post-recorrido</div>
+      <span class="form-badge">Mismo día</span>
+    </div>
+    <div class="form-body">
+      <div class="q-item"><div class="q-num">☐</div><div><div class="q-text">Formulario A completo y firmado (o confirmado digitalmente)</div></div></div>
+      <div class="q-item"><div class="q-num">☐</div><div><div class="q-text">Formulario B completo para cada unidad visitada</div></div></div>
+      <div class="q-item"><div class="q-num">☐</div><div><div class="q-text">Fotografías organizadas en carpeta por institución / fecha</div></div></div>
+      <div class="q-item"><div class="q-num">☐</div><div><div class="q-text">Notas de flujos y relaciones entre unidades</div></div></div>
+      <div class="q-item"><div class="q-num">☐</div><div><div class="q-text">Plano o sketch de la distribución actual (si existe)</div></div></div>
+      <div class="q-item"><div class="q-num">☐</div><div><div class="q-text">Datos de contacto del director y contraparte validados</div></div></div>
+      <div class="q-item"><div class="q-num">☐</div><div><div class="q-text">Informe de recorrido enviado al equipo antes de las 6pm del mismo día</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ─────────────────────────────────────────────── ENTREGABLES -->
+<div class="section" id="tab-entregables">
+  <div class="sec-header">
+    <div class="sec-label">Productos del proceso</div>
+    <h2 class="sec-title">ENTREGABLES</h2>
+    <p class="sec-desc">Cinco productos que documentan el proceso completo desde el levantamiento hasta el anteproyecto.</p>
+  </div>
+
+  <div class="form-container">
+    <table class="deliverable-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Entregable</th>
+          <th>Descripción</th>
+          <th>Semana</th>
+          <th>Formato</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="kpi-num" style="font-size:1.4rem;">E1</span></td>
+          <td><strong>Matriz de Necesidades Consolidada</strong></td>
+          <td>Hoja de cálculo con todos los datos recibidos, cruzados por institución. Incluye m² base por espacio y comparativa entre instituciones.</td>
+          <td><span class="tag tag-gold">Sem. 1 · Vie</span></td>
+          <td>.xlsx / PDF</td>
+        </tr>
+        <tr>
+          <td><span class="kpi-num" style="font-size:1.4rem;">E2</span></td>
+          <td><strong>Programa Arquitectónico</strong></td>
+          <td>Por institución: listado de espacios, m² netos y brutos, ambientes especiales, relaciones funcionales. Documento validado por la contraparte.</td>
+          <td><span class="tag tag-gold">Sem. 2 · Lun</span></td>
+          <td>.pdf / .docx</td>
+        </tr>
+        <tr>
+          <td><span class="kpi-num" style="font-size:1.4rem;">E3</span></td>
+          <td><strong>Diagramas de Relaciones Funcionales</strong></td>
+          <td>Burbujas de zonificación y matrices de relación por institución. Muestra qué espacios deben estar juntos, separados o en contacto visual.</td>
+          <td><span class="tag tag-blue">Sem. 2 · Mar</span></td>
+          <td>.pdf</td>
+        </tr>
+        <tr>
+          <td><span class="kpi-num" style="font-size:1.4rem;">E4</span></td>
+          <td><strong>Plantas Esquemáticas (Anteproyecto)</strong></td>
+          <td>Planos de distribución general por institución, escala 1:200 o 1:500 según tamaño. Sin detalles constructivos, para validar distribución y áreas.</td>
+          <td><span class="tag tag-blue">Sem. 2 · Mié</span></td>
+          <td>.dwg / .pdf</td>
+        </tr>
+        <tr>
+          <td><span class="kpi-num" style="font-size:1.4rem;">E5</span></td>
+          <td><strong>Informe Ejecutivo Final</strong></td>
+          <td>Presentación ejecutiva: resumen del levantamiento, programa aprobado, imágenes del anteproyecto y recomendaciones por institución. Lista para presentar a dirección o SNM.</td>
+          <td><span class="tag tag-red">Sem. 2 · Vie</span></td>
+          <td>.pptx / PDF</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-icon">📐</div>
+      <div class="card-title">Estándar de m² por espacio</div>
+      <div class="card-body">Como referencia base para el programa, usar estos mínimos: Despacho director 18–25m² · Cubículo abierto 6–8m² · Sala reunión 4 pers. 20m² · Sala reunión 10 pers. 35m² · Archivo mediano 15–25m² · Área espera 1.5m²/persona.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🔄</div>
+      <div class="card-title">Factor de circulación y muros</div>
+      <div class="card-body">Al total de m² netos, aplicar: +25% circulaciones internas · +15% muros y estructura · +10% servicios. Coeficiente total aprox. 1.50x sobre el área neta para estimar el área bruta del edificio.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function showTab(id) {
+    document.querySelectorAll('.section, .hero').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+    const el = document.getElementById('tab-' + id);
+    if (el) el.classList.add('active');
+    event.target.classList.add('active');
+  }
+</script>
+</body>
+</html>
